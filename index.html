@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PawHealth Pro - Life-Saving Canine Tools</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1; --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
+            --bg-primary: #ffffff; --bg-secondary: #f8fafc; --card-bg: rgba(255, 255, 255, 0.8);
+            --text-main: #1e293b; --text-dim: #64748b; --border: #e2e8f0;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a; --bg-secondary: #020617;
+            --card-bg: rgba(30, 41, 59, 0.7); --text-main: #f8fafc;
+            --text-dim: #94a3b8; --border: #1e293b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; transition: all 0.2s ease; }
+        body { font-family: 'DM Sans', sans-serif; background-color: var(--bg-secondary); color: var(--text-main); min-height: 100vh; }
+
+        header { padding: 1rem 2rem; background: var(--bg-primary); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .container { max-width: 1200px; margin: 1.5rem auto; padding: 0 1rem; display: grid; grid-template-columns: 260px 1fr; gap: 1.5rem; }
+        .card { background: var(--card-bg); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 20px; padding: 1.5rem; margin-bottom: 1.5rem; }
+
+        .nav-btn { width: 100%; padding: 0.8rem; border: none; background: none; text-align: left; font-weight: 600; color: var(--text-dim); cursor: pointer; border-radius: 10px; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 10px; }
+        .nav-btn.active { background: var(--primary); color: white; }
+
+        input, select { width: 100%; padding: 0.7rem; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-primary); color: var(--text-main); margin-bottom: 1rem; outline: none; }
+        .cta-btn { background: var(--primary); color: white; border: none; padding: 0.8rem; border-radius: 10px; font-weight: 700; width: 100%; cursor: pointer; }
+
+        /* First Aid Step Cards */
+        .step-card { border-left: 4px solid var(--primary); padding: 1rem; background: rgba(99, 102, 241, 0.05); border-radius: 10px; margin-top: 10px; }
+        .step-num { display: inline-block; width: 24px; height: 24px; background: var(--primary); color: white; border-radius: 50%; text-align: center; font-size: 0.8rem; margin-right: 8px; }
+
+        .tag { display: inline-block; padding: 4px 10px; border-radius: 6px; margin: 2px; font-size: 0.75rem; font-weight: 600; }
+        .tag-safe { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .tag-risk { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+
+        @media (max-width: 850px) { .container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 style="font-family: 'Fredoka'; color: var(--primary);">🐕 PawHealth Pro</h1>
+    <button onclick="toggleTheme()" style="background:none; border:none; cursor:pointer; font-size: 1.5rem;">🌓</button>
+</header>
+
+<div class="container">
+    <aside class="nav-sidebar">
+        <button class="nav-btn active" onclick="showTab('tab-nutrition')">🥣 Nutrition Calc</button>
+        <button class="nav-btn" onclick="showTab('tab-firstaid')">🩹 First Aid</button>
+        <button class="nav-btn" onclick="showTab('tab-breed')">📚 Breed & Safety</button>
+        <button class="nav-btn" onclick="showTab('tab-health')">⚖️ Condition Score</button>
+    </aside>
+
+    <main>
+        <section id="tab-nutrition" class="tab-content">
+            <div class="card">
+                <h2>Smart Feeding Guide</h2>
+                <p style="margin-bottom: 1rem; color: var(--text-dim); font-size: 0.9rem;">Calculates Resting Energy Requirement (RER) based on metabolic weight.</p>
+                <input type="number" id="feedWeight" placeholder="Dog's Weight (kg)">
+                <select id="activityLevel">
+                    <option value="1.6">Neutered Adult (Normal Activity)</option>
+                    <option value="1.8">Intact Adult</option>
+                    <option value="1.2">Weight Loss Mode</option>
+                    <option value="3.0">Active/Working Dog</option>
+                    <option value="1.4">Sedentary/Senior</option>
+                </select>
+                <button class="cta-btn" onclick="calcCalories()">Calculate Daily Calories</button>
+                <div id="calorieRes" style="margin-top: 1.5rem; display:none; text-align: center;">
+                    <h1 id="kcalValue" style="color: var(--primary); font-size: 2.5rem;">--</h1>
+                    <p style="font-weight: 600;">kcal / day</p>
+                    <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 10px;">Check your kibble bag for 'kcal/kg' to convert this to grams.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-firstaid" class="tab-content" style="display:none;">
+            <div class="card">
+                <h2>Emergency Action Cards</h2>
+                <select id="emergencyType" onchange="showAidSteps()">
+                    <option value="">Select an Emergency...</option>
+                    <option value="choke">Choking (Heimlich)</option>
+                    <option value="heat">Heatstroke (Cooling)</option>
+                    <option value="poison">Poison Ingestion</option>
+                </select>
+
+                <div id="aidSteps" style="margin-top: 1rem;"></div>
+            </div>
+        </section>
+
+        <section id="tab-breed" class="tab-content" style="display:none;">
+            <div class="card">
+                <h2>Breed Intelligence</h2>
+                <select id="breedPick" onchange="updateBreedInfo()">
+                    <option value="">Select Breed...</option>
+                    <option value="poodle-standard">Standard Poodle</option>
+                    <option value="poodle-mini">Miniature Poodle</option>
+                    <option value="poodle-toy">Toy Poodle</option>
+                    <option value="maltipoo">Maltipoo</option>
+                    <option value="frenchie">French Bulldog</option>
+                </select>
+                <div id="breedDisplay" style="display:none; margin-top: 1rem;">
+                    <div id="breedTags"></div>
+                    <div class="step-card" id="breedTip" style="font-size: 0.9rem;"></div>
+                </div>
+            </div>
+            <div class="card">
+                <h3>🚫 High-Risk Snacks</h3>
+                <div class="tag tag-risk">Grapes</div> <div class="tag tag-risk">Chocolate</div>
+                <div class="tag tag-risk">Xylitol</div> <div class="tag tag-risk">Onions</div>
+                <div class="tag tag-risk">Macadamia Nuts</div>
+            </div>
+        </section>
+
+        <section id="tab-health" class="tab-content" style="display:none;">
+            <div class="card" style="text-align: center;">
+                <h2>Body Condition Index</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <input type="number" id="wKg" placeholder="Weight (kg)">
+                    <input type="number" id="hCm" placeholder="Height (cm)">
+                </div>
+                <button class="cta-btn" onclick="calculateHealth()">Run Analysis</button>
+                <div id="healthAdvice" class="step-card" style="display:none; text-align: left;"></div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    function toggleTheme() {
+        const current = document.body.getAttribute('data-theme');
+        document.body.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+    }
+
+    function showTab(id) {
+        document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).style.display = 'block';
+        event.currentTarget.classList.add('active');
+    }
+
+    function calcCalories() {
+        const w = parseFloat(document.getElementById('feedWeight').value);
+        const activity = parseFloat(document.getElementById('activityLevel').value);
+        if(!w) return;
+        // RER = 70 * (weight^0.75)
+        const rer = 70 * Math.pow(w, 0.75);
+        const total = Math.round(rer * activity);
+        document.getElementById('calorieRes').style.display = 'block';
+        document.getElementById('kcalValue').innerText = total;
+    }
+
+    const firstAid = {
+        "choke": [
+            "Check Mouth: Open mouth and look for obstruction. Do not push it deeper.",
+            "Heimlich: If standing, wrap arms around belly and thrust up/forward behind ribs.",
+            "Back Slaps: Use the heel of your hand to deliver firm blows between shoulder blades.",
+            "Transport: Go to the vet even if the object is cleared to check for throat damage."
+        ],
+        "heat": [
+            "Move to Shade: Get out of the sun immediately.",
+            "Cool Water: Soak fur with cool (not ice) water. Focus on paws and groin.",
+            "Airflow: Use a fan to increase evaporative cooling.",
+            "Monitor: Stop cooling once body temp reaches 39.5°C (103°F) to avoid over-cooling."
+        ],
+        "poison": [
+            "Identify: Grab the packaging or a sample of the substance.",
+            "Do Not Induce Vomiting: Unless explicitly told to by a vet (some toxins cause more damage coming back up).",
+            "Call Poison Control: Contact your vet or a pet poison helpline immediately."
+        ]
+    };
+
+    function showAidSteps() {
+        const type = document.getElementById('emergencyType').value;
+        const container = document.getElementById('aidSteps');
+        container.innerHTML = firstAid[type].map((step, i) => `
+            <div class="step-card"><span class="step-num">${i+1}</span>${step}</div>
+        `).join('');
+    }
+
+    const breedDb = {
+        "poodle-standard": { safe: ["Salmon", "Apples"], risk: ["Bloat", "Addison's"], tip: "High exercise needs. Prone to GDV; do not exercise 1 hour before/after eating." },
+        "frenchie": { safe: ["Cucumber", "Blueberries"], risk: ["Heatstroke", "IVDD"], tip: "Use a harness. Avoid stairs to protect the spine from disc disease." },
+        "maltipoo": { safe: ["Carrots", "Pumpkin"], risk: ["Patellar Luxation"], tip: "Coat mats easily. Daily brushing is mandatory for health." }
+    };
+
+    function updateBreedInfo() {
+        const val = document.getElementById('breedPick').value;
+        const data = breedDb[val];
+        if(!data) return;
+        document.getElementById('breedDisplay').style.display = 'block';
+        document.getElementById('breedTags').innerHTML = `
+            <strong>Safe Snacks:</strong> ${data.safe.map(s => `<span class="tag tag-safe">${s}</span>`).join('')}
+            <br><strong>Risks:</strong> ${data.risk.map(r => `<span class="tag tag-risk">${r}</span>`).join('')}
+        `;
+        document.getElementById('breedTip').innerText = data.tip;
+    }
+
+    function calculateHealth() {
+        const w = parseFloat(document.getElementById('wKg').value);
+        const h = parseFloat(document.getElementById('hCm').value) / 100;
+        if(!w || !h) return;
+        const bcs = (w / (h * h)).toFixed(1);
+        const advice = document.getElementById('healthAdvice');
+        advice.style.display = 'block';
+        advice.innerHTML = bcs > 26 ? "<strong>Overweight:</strong> High risk of joint pain." : (bcs < 18 ? "<strong>Underweight:</strong> Check for parasites or diet." : "<strong>Ideal Condition!</strong>");
+    }
+</script>
+</body>
+</html>
